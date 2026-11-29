@@ -793,14 +793,30 @@ function App() {
     String(item.expense_date || "").slice(0, 10).startsWith(selectedMonth)
   );
 
+  // SUMMARY CARDS: values are based on the selected month
+  const dashboardTotalSpending = selectedMonthTransactions.reduce(
+    (sum, item) => sum + Number(item.amount || 0),
+    0
+  );
+
+  const dashboardTransactionCount = selectedMonthTransactions.length;
+
+  const dashboardCategoryCount = new Set(
+    selectedMonthTransactions
+      .map((item) => String(item.category || "").trim())
+      .filter(Boolean)
+  ).size;
+
   const weeklySpending = [1, 2, 3, 4, 5].map((week) => {
     const total = selectedMonthTransactions.reduce((sum, item) => {
       const date = String(item.expense_date || "").slice(0, 10);
       const day = Number(date.slice(8, 10));
+
       return Math.ceil(day / 7) === week
         ? sum + Number(item.amount || 0)
         : sum;
     }, 0);
+
     return { label: `Week ${week}`, total };
   });
 
@@ -821,13 +837,16 @@ function App() {
   ];
 
   let donutOffset = 0;
+
   const donutGradient = categorySummary.length
     ? `conic-gradient(${categorySummary.map((item, index) => {
         const percent = categoryTotal > 0
           ? (Number(item.totalAmount || 0) / categoryTotal) * 100
           : 0;
+
         const start = donutOffset;
         donutOffset += percent;
+
         return `${chartColors[index % chartColors.length]} ${start}% ${donutOffset}%`;
       }).join(", ")})`
     : "conic-gradient(#e9edf5 0% 100%)";
@@ -841,6 +860,7 @@ function App() {
             <p className="welcome">YOUR ACCOUNT OVERVIEW</p>
             <h1>My Profile & Dashboard</h1>
           </div>
+
           <button
             type="button"
             className="profile-button"
@@ -852,19 +872,27 @@ function App() {
           </button>
         </header>
 
-        <section className="add-card profile-card" style={{ marginBottom: "22px" }}>
+        <section
+          className="add-card profile-card"
+          style={{ marginBottom: "22px" }}
+        >
           <div className="profile-avatar">👤</div>
           <h3>PERSONAL DETAILS</h3>
+
           {profile ? (
             <div className="profile-details">
               <p>
                 <strong>Name</strong>
-                <span>{profile.full_name || profile.fullName || user?.fullName || ""}</span>
+                <span>
+                  {profile.full_name || profile.fullName || user?.fullName || ""}
+                </span>
               </p>
+
               <p>
                 <strong>Email</strong>
                 <span>{profile.email || user?.email || ""}</span>
               </p>
+
               <p>
                 <strong>Mobile</strong>
                 <span>{profile.mobile || user?.mobile || ""}</span>
@@ -873,6 +901,7 @@ function App() {
           ) : (
             <p>Loading profile...</p>
           )}
+
           <button
             className="save-button"
             type="button"
@@ -880,7 +909,12 @@ function App() {
           >
             Go to Home Page →
           </button>
-          <button className="logout-button" type="button" onClick={logout}>
+
+          <button
+            className="logout-button"
+            type="button"
+            onClick={logout}
+          >
             Logout
           </button>
         </section>
@@ -902,6 +936,7 @@ function App() {
             </button>
           </div>
         )}
+
         {message && <div className="success-message">{message}</div>}
 
         {/* SPENDING CHARTS */}
@@ -915,7 +950,117 @@ function App() {
                   Expense distribution by week · {selectedMonth}
                 </p>
               </div>
+
               <span className="summary-icon">📈</span>
+            </div>
+
+            {/* THREE COMPACT SUMMARY CARDS */}
+            <div
+              className="dashboard-summary-cards chart-summary-cards"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                gap: "10px",
+                width: "100%",
+                margin: "12px 0 16px",
+              }}
+            >
+              <div
+                style={{
+                  background: "#eff6ff",
+                  border: "1px solid #dbeafe",
+                  borderRadius: "10px",
+                  padding: "9px 10px",
+                  minWidth: 0,
+                  boxShadow: "0 2px 5px rgba(15, 23, 42, 0.06)",
+                }}
+              >
+                <p
+                  style={{
+                    color: "#64748b",
+                    fontSize: "10px",
+                    fontWeight: 700,
+                    margin: "0 0 5px",
+                  }}
+                >
+                  Total Spending
+                </p>
+
+                <strong
+                  style={{
+                    color: "#2563eb",
+                    fontSize: "clamp(12px, 1.5vw, 17px)",
+                    fontWeight: 800,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {money(dashboardTotalSpending)}
+                </strong>
+              </div>
+
+              <div
+                style={{
+                  background: "#eff6ff",
+                  border: "1px solid #dbeafe",
+                  borderRadius: "10px",
+                  padding: "9px 10px",
+                  minWidth: 0,
+                  boxShadow: "0 2px 5px rgba(15, 23, 42, 0.06)",
+                }}
+              >
+                <p
+                  style={{
+                    color: "#64748b",
+                    fontSize: "10px",
+                    fontWeight: 700,
+                    margin: "0 0 5px",
+                  }}
+                >
+                  Transactions
+                </p>
+
+                <strong
+                  style={{
+                    color: "#0d9488",
+                    fontSize: "clamp(12px, 1.5vw, 17px)",
+                    fontWeight: 800,
+                  }}
+                >
+                  {dashboardTransactionCount}
+                </strong>
+              </div>
+
+              <div
+                style={{
+                  background: "#eff6ff",
+                  border: "1px solid #dbeafe",
+                  borderRadius: "10px",
+                  padding: "9px 10px",
+                  minWidth: 0,
+                  boxShadow: "0 2px 5px rgba(15, 23, 42, 0.06)",
+                }}
+              >
+                <p
+                  style={{
+                    color: "#64748b",
+                    fontSize: "10px",
+                    fontWeight: 700,
+                    margin: "0 0 5px",
+                  }}
+                >
+                  Categories
+                </p>
+
+                <strong
+                  style={{
+                    color: "#7c3aed",
+                    fontSize: "clamp(12px, 1.5vw, 17px)",
+                    fontWeight: 800,
+                  }}
+                >
+                  {dashboardCategoryCount}
+                </strong>
+              </div>
             </div>
 
             {selectedMonthTransactions.length === 0 ? (
@@ -933,6 +1078,7 @@ function App() {
                     <strong className="bar-value">
                       {item.total > 0 ? money(item.total) : "—"}
                     </strong>
+
                     <div className="bar-track">
                       <div
                         className={`bar-fill bar-color-${index + 1}`}
@@ -944,15 +1090,17 @@ function App() {
                                   5
                                 )
                               : 0
-                          }%`
+                          }%`,
                         }}
                       />
                     </div>
+
                     <span className="bar-label">{item.label}</span>
                   </div>
                 ))}
               </div>
             )}
+
             <div className="chart-footnote">
               <span className="chart-dot" />
               <span>Weekly expense total (BDT)</span>
@@ -966,6 +1114,7 @@ function App() {
                 <h3>Category Distribution</h3>
                 <p className="chart-subtitle">Where your money goes</p>
               </div>
+
               <span className="summary-icon">🍩</span>
             </div>
 
@@ -986,15 +1135,17 @@ function App() {
                     </div>
                   </div>
                 </div>
+
                 <div className="donut-legend">
                   {categorySummary.map((item, index) => (
                     <div className="legend-item" key={item.category}>
                       <span
                         className="legend-color"
                         style={{
-                          background: chartColors[index % chartColors.length]
+                          background: chartColors[index % chartColors.length],
                         }}
                       />
+
                       <span className="legend-name">{item.category}</span>
                       <strong>{money(item.totalAmount)}</strong>
                     </div>
@@ -1043,6 +1194,7 @@ function App() {
           <p className="welcome">
             Welcome back{user?.fullName ? `, ${user.fullName}` : ""}
           </p>
+
           <section
             className="total-card"
             style={{
@@ -1060,10 +1212,11 @@ function App() {
             >
               TOTAL SPENDING
             </p>
+
             <h2
               style={{
                 fontSize: "clamp(27px, 3.5vw, 34px)",
-                letterSpacing: "-.5px"
+                letterSpacing: "-.5px",
               }}
             >
               {money(
@@ -1073,12 +1226,13 @@ function App() {
                 )
               )}
             </h2>
+
             <span
               className="transaction-count"
               style={{
                 fontSize: "13px",
                 marginTop: "11px",
-                padding: "7px 13px"
+                padding: "7px 13px",
               }}
             >
               ↕ {transactions.length} Transactions
@@ -1104,6 +1258,7 @@ function App() {
             <p className="welcome">YOUR FINANCIAL OVERVIEW</p>
             <h3>Monthly Spending Summary</h3>
           </div>
+
           <span className="summary-icon">📊</span>
         </div>
 
@@ -1113,6 +1268,7 @@ function App() {
 
         <div className="input-box">
           <span>📅</span>
+
           <input
             id="summary-month"
             type="month"
@@ -1140,6 +1296,7 @@ function App() {
             <p>Remaining Balance</p>
             <h2>{money(monthlyIncome - totalExpense)}</h2>
           </div>
+
           <span>💵</span>
         </div>
 
@@ -1150,6 +1307,7 @@ function App() {
 
           <div className="input-box">
             <span>৳</span>
+
             <input
               type="number"
               min="0.01"
@@ -1180,6 +1338,7 @@ function App() {
           </button>
         </div>
       )}
+
       {message && <div className="success-message">{message}</div>}
 
       <section className="add-card">
@@ -1188,6 +1347,7 @@ function App() {
         <form onSubmit={addExpense}>
           <div className="input-box">
             <span>✎</span>
+
             <input
               type="text"
               placeholder="What did you pay for?"
@@ -1199,6 +1359,7 @@ function App() {
 
           <div className="input-box">
             <span>৳</span>
+
             <input
               type="number"
               min="0.01"
@@ -1253,6 +1414,7 @@ function App() {
                     <span>
                       {item.icon} {item.name}
                     </span>
+
                     {category === item.name && <span>✓</span>}
                   </button>
                 ))}
@@ -1263,6 +1425,7 @@ function App() {
           {category === "Others" && (
             <div className="input-box custom-category-input">
               <span>✎</span>
+
               <input
                 type="text"
                 placeholder="Enter your category name"
@@ -1293,6 +1456,7 @@ function App() {
             <p className="welcome">WHERE YOUR MONEY GOES</p>
             <h3>Category-wise Expense Report</h3>
           </div>
+
           <span className="summary-icon">📂</span>
         </div>
 
@@ -1368,6 +1532,7 @@ function App() {
                             }}
                           >
                             <span>{getCategoryIcon(item.category)}</span>
+
                             <div>
                               <strong>{item.category}</strong>
                               <small>
@@ -1426,6 +1591,7 @@ function App() {
                   }}
                 >
                   <span>Total by categories</span>
+
                   <strong>
                     {money(
                       categorySummary.reduce(
@@ -1481,29 +1647,29 @@ function App() {
             <div className="transaction-list">
               {displayedTransactions.map((item) => (
                 <div className="transaction-item" key={item.id}>
-                <div className="expense-icon">
-                  {getCategoryIcon(item.category)}
-                </div>
+                  <div className="expense-icon">
+                    {getCategoryIcon(item.category)}
+                  </div>
 
-                <div className="expense-details">
-                  <h3>{item.title}</h3>
-                  <p>
-                    {item.category} · {formatDate(item.expense_date)}
-                  </p>
-                </div>
+                  <div className="expense-details">
+                    <h3>{item.title}</h3>
+                    <p>
+                      {item.category} · {formatDate(item.expense_date)}
+                    </p>
+                  </div>
 
-                <div className="expense-right">
-                  <strong>-{money(item.amount)}</strong>
+                  <div className="expense-right">
+                    <strong>-{money(item.amount)}</strong>
 
-                  <button
-                    type="button"
-                    className="delete-button"
-                    onClick={() => deleteExpense(item.id)}
-                    aria-label="Delete expense"
-                  >
-                    🗑️
-                  </button>
-                </div>
+                    <button
+                      type="button"
+                      className="delete-button"
+                      onClick={() => deleteExpense(item.id)}
+                      aria-label="Delete expense"
+                    >
+                      🗑️
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1512,7 +1678,9 @@ function App() {
               <button
                 type="button"
                 className="save-button"
-                onClick={() => setShowAllTransactions((current) => !current)}
+                onClick={() =>
+                  setShowAllTransactions((current) => !current)
+                }
                 style={{
                   display: "block",
                   width: "auto",
